@@ -146,16 +146,17 @@ impl SearchQuery {
         {
             return false;
         }
-        if !self.roles.is_empty()
-            && !entry.roles.iter().any(|r| {
-                self.roles
-                    .iter()
-                    .any(|q| q.token().eq_ignore_ascii_case(&r.token()))
-            })
-        {
-            return false;
+        // Role filter: entries must match at least one requested role
+        // (Oder-Suche, A7/A8), case-insensitive per A11. With no role
+        // filters selected every entry qualifies.
+        if self.roles.is_empty() {
+            return true;
         }
-        true
+        entry.roles.iter().any(|r| {
+            self.roles
+                .iter()
+                .any(|q| q.token().eq_ignore_ascii_case(&r.token()))
+        })
     }
 
     /// Is the query empty (no parameters, no role filters)? A4 forbids
